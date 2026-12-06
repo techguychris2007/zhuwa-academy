@@ -12,6 +12,7 @@ All projects target **.NET 8** (the installed SDK on this machine).
 | Susu tracker | [susu-tracker/](susu-tracker/) | Command-line tracker for a rotating savings (susu) group |
 | Assignment 02 | [assignment-02/](assignment-02/) | Guessing game and grade tracker — arrays, loops, methods |
 | Assignment 03 | [assignment-03/](assignment-03/) | Library management system — OOP with inheritance and polymorphism |
+| Order Processing | [order-processing-app/](order-processing-app/) | JSON order ingestion, pricing rules, LINQ reports |
 
 ## Quick start
 
@@ -29,6 +30,11 @@ dotnet run --project assignment-02/GradeTracker
 dotnet run --project assignment-03/LibrarySystem
 ```
 
+```bash
+# Order Processing App
+dotnet run --project order-processing-app/OrderProcessor
+```
+
 ## Running tests
 
 ```bash
@@ -40,4 +46,7 @@ dotnet test assignment-03/LibrarySystem.sln
 
 # Calculator
 dotnet test calculator/tests/Calculator.Tests
+
+# Order Processing App
+dotnet test order-processing-app/OrderProcessor.Tests
 ```
