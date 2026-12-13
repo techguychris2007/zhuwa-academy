@@ -13,6 +13,7 @@ All projects target **.NET 8** (the installed SDK on this machine).
 | Assignment 02 | [assignment-02/](assignment-02/) | Guessing game and grade tracker — arrays, loops, methods |
 | Assignment 03 | [assignment-03/](assignment-03/) | Library management system — OOP with inheritance and polymorphism |
 | Order Processing | [order-processing-app/](order-processing-app/) | JSON order ingestion, pricing rules, LINQ reports |
+| Public API Console | [public-api-console/](public-api-console/) | HttpClient + async/await, network-failure handling, Ctrl+C cancellation |
 
 ## Quick start
 
@@ -33,6 +34,11 @@ dotnet run --project assignment-03/LibrarySystem
 ```bash
 # Order Processing App
 dotnet run --project order-processing-app/OrderProcessor
+```
+
+```bash
+# Public API Console
+dotnet run --project public-api-console
 ```
 
 ## Running tests
