@@ -55,4 +55,7 @@ dotnet test calculator/tests/Calculator.Tests
 
 # Order Processing App
 dotnet test order-processing-app/OrderProcessor.Tests
+
+# Public API Console
+dotnet test public-api-console/tests/PublicApiConsole.Tests
 ```
