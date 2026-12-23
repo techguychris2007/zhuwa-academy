@@ -105,11 +105,7 @@ async Task ShowPostAsync(int id, CancellationToken token)
 {
     Post post = await api.GetAsync<Post>($"{BaseUrl}/posts/{id}", token);
 
-    WriteColored("  REQUEST SUCCESSFUL!", ConsoleColor.Green);
-    Console.WriteLine($"  Post ID : {post.Id}");
-    Console.WriteLine($"  User ID : {post.UserId}");
-    Console.WriteLine($"  Title   : {post.Title}");
-    Console.WriteLine($"  Body    : {post.Body.Replace("\n", " ")}");
+    WriteResult(ResultFormatter.FormatPost(post));
 }
 
 // Option 2: two independent requests started at the same time.
@@ -125,18 +121,7 @@ async Task ShowUserProfileAsync(int id, CancellationToken token)
     User user = userTask.Result;          // safe: the task has already finished
     List<Post> posts = postsTask.Result;
 
-    WriteColored($"  {user.Name} (@{user.Username})", ConsoleColor.Green);
-    Console.WriteLine($"  Email   : {user.Email}");
-    Console.WriteLine($"  Website : {user.Website}");
-    Console.WriteLine($"  Posts   : {posts.Count}");
-    foreach (Post p in posts.Take(5))
-    {
-        Console.WriteLine($"    #{p.Id,-3} {p.Title}");
-    }
-    if (posts.Count > 5)
-    {
-        Console.WriteLine($"    ... and {posts.Count - 5} more");
-    }
+    WriteResult(ResultFormatter.FormatUserProfile(user, posts));
 }
 
 // Option 3: shows WHY async helps when there are many I/O calls.
@@ -213,7 +198,7 @@ static int AskForNumber(string prompt, int min, int max)
         {
             Environment.Exit(0); // input stream closed
         }
-        if (int.TryParse(input, out int value) && value >= min && value <= max)
+        if (InputParser.TryParseInRange(input, min, max, out int value))
         {
             return value;
         }
@@ -226,4 +211,14 @@ static void WriteColored(string text, ConsoleColor color)
     Console.ForegroundColor = color;
     Console.WriteLine(text);
     Console.ResetColor();
+}
+
+// First line is the headline (green); the rest are plain detail lines.
+static void WriteResult(IReadOnlyList<string> lines)
+{
+    WriteColored(lines[0], ConsoleColor.Green);
+    foreach (string line in lines.Skip(1))
+    {
+        Console.WriteLine(line);
+    }
 }
