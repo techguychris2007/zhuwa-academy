@@ -10,7 +10,7 @@ namespace PublicApiConsole.Services;
 //   - friendly error messages instead of raw exceptions
 public class ApiClient
 {
-    private const int MaxAttempts = 3;
+    public const int MaxAttempts = 3;
 
     // The API sends "userId", our C# property is "UserId" -> ignore case.
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -20,11 +20,21 @@ public class ApiClient
 
     private readonly HttpClient _http;
     private readonly TimeSpan _timeout;
+    private readonly Func<TimeSpan, CancellationToken, Task> _delay;
+    private readonly Action<string> _onRetry;
 
-    public ApiClient(HttpClient http, TimeSpan timeout)
+    // delay and onRetry exist so tests can run without real waiting or console output.
+    // Both default to the real behaviour: Task.Delay and a yellow console line.
+    public ApiClient(
+        HttpClient http,
+        TimeSpan timeout,
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Action<string>? onRetry = null)
     {
         _http = http;
         _timeout = timeout;
+        _delay = delay ?? Task.Delay;
+        _onRetry = onRetry ?? WriteRetryToConsole;
     }
 
     // Download JSON from a URL and turn it into a C# object.
@@ -104,14 +114,19 @@ public class ApiClient
         code == HttpStatusCode.TooManyRequests ||       // 429
         (int)code >= 500;                               // 5xx server errors
 
-    // Back off 1s, 2s, 4s... Task.Delay is cancellable, so Ctrl + C
+    // Back off 1s, 2s, 4s... The delay is cancellable, so Ctrl + C
     // also interrupts the wait between retries.
-    private static async Task WaitBeforeRetryAsync(int attempt, string reason, CancellationToken token)
+    private async Task WaitBeforeRetryAsync(int attempt, string reason, CancellationToken token)
     {
         TimeSpan delay = TimeSpan.FromSeconds(Math.Pow(2, attempt - 1));
+        _onRetry($"  Attempt {attempt} failed ({reason}). Retrying in {delay.TotalSeconds:0}s...");
+        await _delay(delay, token);
+    }
+
+    private static void WriteRetryToConsole(string message)
+    {
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"  Attempt {attempt} failed ({reason}). Retrying in {delay.TotalSeconds:0}s...");
+        Console.WriteLine(message);
         Console.ResetColor();
-        await Task.Delay(delay, token);
     }
 }
